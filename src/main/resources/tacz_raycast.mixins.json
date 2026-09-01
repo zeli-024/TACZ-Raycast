@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.zeli.taczraycast.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "tacz_raycast.refmap.json",
+  "mixins": [
+    "EntityKineticBulletMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

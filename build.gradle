@@ -1,0 +1,80 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.144'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = 'tacz_raycast_zeli'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
+neoForge {
+    version = neo_version
+
+    parchment {
+        minecraftVersion = parchment_minecraft_version
+        mappingsVersion = parchment_mappings_version
+    }
+
+    runs {
+        client {
+            client()
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+
+    mods {
+        tacz_raycast {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    implementation 'maven.modrinth:OypNE65K:wPvGWIj9'
+    additionalRuntimeClasspath 'maven.modrinth:OypNE65K:wPvGWIj9'
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes(
+                'Specification-Title': 'TaCZ Raycast',
+                'Specification-Vendor': 'Zeli',
+                'Specification-Version': '1',
+                'Implementation-Title': 'TaCZ Raycast',
+                'Implementation-Version': project.version,
+                'Implementation-Vendor': 'Zeli',
+                'MixinConfigs': 'tacz_raycast.mixins.json'
+        )
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
