@@ -1,7 +1,7 @@
 # TaC:Z Raycast
 
 TaC:Z Raycast replaces TaCZ ballistic projectiles with immediate raycast
-hit detection on.
+hit detection. This allows for instantaneous bullet hits on targets directly within line of sight or your crosshair.
 
 ## Requirements
 
