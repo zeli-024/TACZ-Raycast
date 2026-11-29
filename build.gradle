@@ -1,6 +1,19 @@
+buildscript {
+    repositories { mavenCentral() }
+    dependencies { classpath 'org.ow2.asm:asm:9.9.1' }
+}
+
+import org.objectweb.asm.ClassReader
+import org.objectweb.asm.ClassVisitor
+import org.objectweb.asm.ClassWriter
+import org.objectweb.asm.FieldVisitor
+import org.objectweb.asm.MethodVisitor
+import org.objectweb.asm.Opcodes
+import org.objectweb.asm.Type
+
 plugins {
     id 'java-library'
-    id 'net.neoforged.moddev' version '2.0.144'
+    id 'net.neoforged.moddev' version '2.0.147'
 }
 
 version = mod_version
@@ -52,16 +65,21 @@ neoForge {
     }
 }
 
-configurations {
-    runtimeClasspath.extendsFrom localRuntime
+dependencies {
+    // TaCZ 1.2.0-hotfix (Modrinth project SzzJttH8).
+    compileOnly 'maven.modrinth:SzzJttH8:tJiZL0He'
+    // Optional: only loaded when LambDynamicLights is installed; never packaged.
+    compileOnly files('libs/lambdynamiclights-api-4.8.11+1.21.1-mojmap.jar')
 }
 
-dependencies {
-    implementation 'maven.modrinth:OypNE65K:wPvGWIj9'
-    additionalRuntimeClasspath 'maven.modrinth:OypNE65K:wPvGWIj9'
+tasks.named('processResources', ProcessResources) {
+    def values = [version: project.version.toString()]
+    inputs.properties values
+    filesMatching('META-INF/neoforge.mods.toml') { expand values }
 }
 
 tasks.named('jar', Jar).configure {
+    from('LICENSE') { into 'META-INF' }
     manifest {
         attributes(
                 'Specification-Title': 'TaCZ Raycast',
@@ -77,4 +95,79 @@ tasks.named('jar', Jar).configure {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    options.compilerArgs.addAll(['-Xlint:deprecation', '-Xlint:removal'])
+}
+
+// Write the license notice into every compiled class, as a constant and at the start of each method,
+// so it is part of any decompiled output. Mixin classes are skipped because Mixin merges their fields
+// into the target classes.
+def noticeFile = file('src/main/resources/META-INF/NOTICE.txt')
+def noticeField = 'LICENSE_NOTICE'
+tasks.named('compileJava', JavaCompile) {
+    inputs.file(noticeFile)
+    doLast {
+        def text = noticeFile.getText('UTF-8').trim()
+        def mixins = "dev${File.separator}zeli${File.separator}taczraycast${File.separator}mixin${File.separator}"
+        destinationDirectory.get().asFile.eachFileRecurse(groovy.io.FileType.FILES) { file ->
+            if (!file.name.endsWith('.class') || file.path.contains(mixins)) return
+            def reader = new ClassReader(file.bytes)
+            boolean marked = false
+            reader.accept(new ClassVisitor(Opcodes.ASM9) {
+                FieldVisitor visitField(int access, String name, String desc, String sig, Object value) {
+                    if (name == noticeField) marked = true
+                    return null
+                }
+            }, ClassReader.SKIP_CODE)
+            if (marked) return
+            def writer = new ClassWriter(reader, 0)
+            boolean isInterface = (reader.access & Opcodes.ACC_INTERFACE) != 0
+            reader.accept(new ClassVisitor(Opcodes.ASM9, writer) {
+                MethodVisitor visitMethod(int access, String name, String desc, String sig, String[] exceptions) {
+                    def visitor = super.visitMethod(access, name, desc, sig, exceptions)
+                    if (name.startsWith('<') || (access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_NATIVE | Opcodes.ACC_SYNTHETIC | Opcodes.ACC_BRIDGE)) != 0) return visitor
+                    // The first slot after the parameters; the method's own locals overwrite it later.
+                    int slot = (Type.getArgumentsAndReturnSizes(desc) >> 2) - ((access & Opcodes.ACC_STATIC) != 0 ? 1 : 0)
+                    return new MethodVisitor(Opcodes.ASM9, visitor) {
+                        void visitCode() {
+                            super.visitCode()
+                            super.visitLdcInsn(text)
+                            super.visitVarInsn(Opcodes.ASTORE, slot)
+                        }
+                        void visitMaxs(int stack, int locals) {
+                            super.visitMaxs(Math.max(stack, 1), Math.max(locals, slot + 1))
+                        }
+                    }
+                }
+                void visitEnd() {
+                    int access = (isInterface ? Opcodes.ACC_PUBLIC : Opcodes.ACC_PRIVATE) | Opcodes.ACC_STATIC | Opcodes.ACC_FINAL
+                    super.visitField(access, noticeField, 'Ljava/lang/String;', null, text)?.visitEnd()
+                    super.visitEnd()
+                }
+            }, 0)
+            file.bytes = writer.toByteArray()
+        }
+        // A class holding nothing but the notice in every package, named so it sorts first and shows in a plain
+        // file listing of the jar as well as in decompiled output.
+        def root = destinationDirectory.get().asFile
+        def packages = [] as Set
+        root.eachFileRecurse(groovy.io.FileType.FILES) { file ->
+            if (file.name.endsWith('.class') && !file.path.contains(mixins) && file.name != '_LICENSE_NOTICE.class') packages << file.parentFile
+        }
+        packages.each { folder ->
+            def name = root.toPath().relativize(folder.toPath()).toString().replace(File.separator, '/') + '/_LICENSE_NOTICE'
+            def writer = new ClassWriter(0)
+            writer.visit(Opcodes.V21, Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL | Opcodes.ACC_SUPER, name, null, 'java/lang/Object', null)
+            writer.visitSource('LICENSE', null)
+            writer.visitField(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC | Opcodes.ACC_FINAL, noticeField, 'Ljava/lang/String;', null, text)?.visitEnd()
+            def init = writer.visitMethod(Opcodes.ACC_PRIVATE, '<init>', '()V', null, null)
+            init.visitCode()
+            init.visitVarInsn(Opcodes.ALOAD, 0)
+            init.visitMethodInsn(Opcodes.INVOKESPECIAL, 'java/lang/Object', '<init>', '()V', false)
+            init.visitInsn(Opcodes.RETURN)
+            init.visitMaxs(1, 1)
+            init.visitEnd()
+            writer.visitEnd()
+            new File(folder, '_LICENSE_NOTICE.class').bytes = writer.toByteArray()
+        }
+    }
 }

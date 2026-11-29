@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.0b
+
+- Rewritten for TaCZ 1.2.0
+- Modes: Direct Hitscan, Ballistic Hitscan (follows bullet drop) and Off
+- Bullet spread, attachments, pierce, headshots and ammo effects work as in TaCZ
+- Fixed pierce hitting one more target than the gun allows
+- Explosive rounds keep their normal flight by default, with a setting to make them instant
+- New tracers that fly the bullet's real path from the muzzle; suppressors hide them, flash hiders dim them
+- Tracer color, opacity and length settings
+- LambDynamicLights muzzle flash where each shot leaves the gun
+- Lag compensation for players and mobs
+- Compatible with TaCZ Tweaks
+- Settings in the mod list's config screen, applied without restarting
+- 1.0.0 settings are carried over
+- Optional diagnostic logging, per channel
+
 ## 1.0.0
 
 - Ported the instant-hit raycast system to NeoForge 1.21.1.

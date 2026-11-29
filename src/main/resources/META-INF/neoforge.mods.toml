@@ -1,18 +1,18 @@
 modLoader="javafml"
 loaderVersion="[4,)"
 license="All Rights Reserved"
-issueTrackerURL="https://github.com/zeli-024/TaCZ-Raycast/issues"
+issueTrackerURL="https://github.com/zeli-024/TACZ-Raycast/issues"
 
 [[mods]]
 modId="tacz_raycast"
-version="1.0.0"
+version="${version}"
 displayName="TaCZ Raycast"
-displayURL="https://github.com/zeli-024/TaCZ-Raycast"
+displayURL="https://github.com/zeli-024/TACZ-Raycast"
 logoFile="tacz_raycast.png"
 authors="Zeli"
 credits="Based on [TaCZ] Tacz Bullet Improvement by Posche; published with permission."
 description='''
-Instant raycast projectile handling for TaCZ with tracer support and addon-compatible hit processing.
+Hitscan bullets for TaCZ, straight or along the bullet's real arc, with stretched spark tracers.
 '''
 
 [[mixins]]
@@ -21,27 +21,31 @@ config="tacz_raycast.mixins.json"
 [[dependencies.tacz_raycast]]
 modId="neoforge"
 type="required"
-versionRange="[21.1,)"
+versionRange="[21.1.219,)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.tacz_raycast]]
 modId="minecraft"
 type="required"
-versionRange="[1.21.1,1.22)"
+versionRange="[1.21.1]"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.tacz_raycast]]
 modId="tacz"
 type="required"
-versionRange="[1.1.8,1.1.9)"
+versionRange="[1.2.0,1.2.1)"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.tacz_raycast]]
 modId="tacztweaks"
 type="optional"
-versionRange="[3.0.0-alpha.10,)"
+versionRange="[3.0.0-alpha.12,)"
 ordering="AFTER"
 side="BOTH"
+
+# LambDynamicLights finds the muzzle flash lights here.
+[modproperties.tacz_raycast]
+"yumi:entrypoints" = { "lambdynlights:initializer" = "dev.zeli.taczraycast.client.RaycastDynamicLights" }

@@ -3,9 +3,16 @@
   "minVersion": "0.8",
   "package": "dev.zeli.taczraycast.mixin",
   "compatibilityLevel": "JAVA_21",
-  "refmap": "tacz_raycast.refmap.json",
   "mixins": [
-    "EntityKineticBulletMixin"
+    "BulletImpactMixin",
+    "GunShootMixin",
+    "HitPositionMixin",
+    "HitboxRewindMixin",
+    "KineticBulletAccess",
+    "LivingHistoryMixin"
+  ],
+  "client": [
+    "client.BulletSpawnFlashMixin"
   ],
   "injectors": {
     "defaultRequire": 1

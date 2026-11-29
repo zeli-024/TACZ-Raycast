@@ -1,10 +1,46 @@
 TaC:Z Raycast
+Copyright (c) 2026 z.eli_ (zeli-024). All Rights Reserved.
 
-Copyright (c) 2026 Zeli. All Rights Reserved.
+TaC:Z Raycast is based on [TaCZ] Tacz Bullet Improvement by Posche and is published with the
+original author's permission. The original author's rights in that work are not affected by
+these terms.
 
-This project is based on [TaCZ] Tacz Bullet Improvement by Posche and is
-published with the original author's permission.
+TaC:Z Raycast is not open source. These terms cover the mod, its source code, and every asset,
+texture, configuration file and description that comes with it. No rights are granted beyond
+those listed here.
 
-The source code is made publicly available for viewing. No permission is
-granted to copy, modify, redistribute, or sublicense this project unless
-separately authorized by the respective copyright holders.
+You may not:
+- Redistribute the mod, in original or modified form, except through channels I have approved.
+- Create ports, forks or other modified versions of the mod.
+- Recompile, rebuild or repackage the mod or any part of it.
+- Decompile, disassemble, deobfuscate or otherwise reverse engineer the mod, in whole or in part.
+- Provide the mod, its source code, or any code, assets, textures, configuration files or
+  descriptions taken from it, to automated tools, language models, AI assistants, AI agents or AI
+  services in any way, including uploading, pasting, attaching, indexing or embedding, whether for
+  analysis, summarization, explanation, translation, reproduction, recreation or reimplementation.
+- Use the mod, its source code, or anything taken from them, to train, fine-tune or evaluate
+  machine learning models, or include them in any dataset.
+
+You may:
+- Include TaC:Z Raycast in modpacks, as long as you credit TaC:Z Raycast on the modpack's page.
+- Create addons that depend on TaC:Z Raycast, as long as you do not package or bundle TaC:Z Raycast
+  inside your addon.
+
+If you release an addon, you must:
+- Credit TaC:Z Raycast with a link to its mod page on your addon's page.
+- Tell me when it is released, on Discord: z.eli_
+
+Access to the source code, in whole or in part, is granted only by me, directly and in writing.
+Being able to view the source code, including in a public repository, grants no permission to
+use, copy, modify, compile or redistribute it. Code I share with you stays covered by this
+license, may only be used for the purpose I shared it for, and may not be passed on.
+
+I expressly reserve all rights to text and data mining of the mod and its source code, including
+under Article 4(3) of Directive (EU) 2019/790.
+
+These terms apply in all circumstances, except where applicable law grants a right that a
+license cannot remove.
+
+Removing or altering this license or the notices in the mod does not grant any permission.
+
+Third-party components included with the mod remain under their own licenses.
